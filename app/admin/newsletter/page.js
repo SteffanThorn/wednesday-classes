@@ -5,6 +5,7 @@ import { useSession } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Header from '@/components/Header';
 import FloatingParticles from '@/components/FloatingParticle';
+import { compressImage } from '@/lib/compress-image';
 import SendResultPanel from '@/components/SendResultPanel';
 import { useLanguage } from '@/hooks/useLanguage';
 import { stripHtmlToPlainText } from '@/lib/html-sanitize';
@@ -25,13 +26,21 @@ import {
   Pencil,
   Paperclip,
   Video,
+  ImagePlus,
 } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
 const MAX_ATTACHMENTS = 5;
-const MAX_ATTACHMENT_SIZE = 5 * 1024 * 1024; // 5MB
+// All images and files in one email together. Vercel rejects requests over 4.5MB,
+// and files grow by a third when encoded for upload.
+const MAX_TOTAL_UPLOAD = 3 * 1024 * 1024; // 3MB
 const SEND_CONFIRM_PHRASE = 'SEND';
+
+// Same list the server shows inside the email body; anything else is sent as a file
+function isEmailImage(file) {
+  return ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/webp'].includes(file?.type);
+}
 
 // "（已跳过 2 位已退订的人）" when a send left out people who unsubscribed
 function unsubscribedNote(data) {
@@ -488,43 +497,61 @@ function NewsletterAdminPageContent() {
     });
   }
 
+  // Used by both the image picker and the general file picker.
+  // Images are shrunk first; everything together must fit in one upload.
   async function handleCustomAddFiles(event) {
-    const fileList = Array.from(event.target.files || []);
+    const input = event.target;
+    const fileList = Array.from(input.files || []);
     if (fileList.length === 0) return;
 
-    const remainingSlots = MAX_ATTACHMENTS - customForm.attachments.length;
-    if (remainingSlots <= 0) {
-      showToast('error', `最多只能添加 ${MAX_ATTACHMENTS} 个文件`);
-      event.target.value = '';
-      return;
-    }
-
-    const selectedFiles = fileList.slice(0, remainingSlots);
-    const oversized = selectedFiles.find((file) => file.size > MAX_ATTACHMENT_SIZE);
-    if (oversized) {
-      showToast('error', `文件 ${oversized.name} 超过 5MB 限制`);
-      event.target.value = '';
-      return;
-    }
-
     try {
-      const prepared = await Promise.all(
-        selectedFiles.map(async (file) => ({
+      const remainingSlots = MAX_ATTACHMENTS - customForm.attachments.length;
+      if (remainingSlots <= 0) {
+        showToast('error', `图片和文件一共最多 ${MAX_ATTACHMENTS} 个`);
+        return;
+      }
+
+      const prepared = [];
+      let total = customForm.attachments.reduce((sum, f) => sum + (f.size || 0), 0);
+
+      for (const original of fileList.slice(0, remainingSlots)) {
+        const isImage = original.type.startsWith('image/') || /\.(heic|heif)$/i.test(original.name);
+        let file = original;
+        if (isImage) {
+          try {
+            file = await compressImage(original);
+          } catch {
+            showToast('error', `无法读取图片 ${original.name}，请换成 JPG 或 PNG 再上传`);
+            return;
+          }
+        }
+
+        total += file.size;
+        if (total > MAX_TOTAL_UPLOAD) {
+          showToast('error', `${original.name} 加上已有的图片和文件超过 3MB，请减少数量或换小一点的文件`);
+          return;
+        }
+
+        prepared.push({
           filename: file.name,
           content: await readFileAsBase64(file),
           type: file.type || 'application/octet-stream',
           size: file.size,
-        }))
-      );
+        });
+      }
 
       setCustomForm((prev) => ({
         ...prev,
         attachments: [...prev.attachments, ...prepared],
       }));
-    } catch (err) {
+
+      if (fileList.length > remainingSlots) {
+        showToast('error', `一共最多 ${MAX_ATTACHMENTS} 个，只添加了前 ${remainingSlots} 个`);
+      }
+    } catch {
       showToast('error', '读取文件失败，请重试');
     } finally {
-      event.target.value = '';
+      input.value = '';
     }
   }
 
@@ -1284,6 +1311,63 @@ function NewsletterAdminPageContent() {
                       />
                     </div>
 
+                    <div>
+                      <label
+                        htmlFor="custom-image-input"
+                        className="flex items-center gap-2 text-sm font-medium text-foreground/80 mb-2"
+                      >
+                        <ImagePlus className="w-4 h-4 text-glow-cyan" />
+                        上传图片（可选）
+                      </label>
+                      <p className="text-xs text-muted-foreground mb-2">
+                        图片会显示在邮件正文下方，大图会自动压缩。图片和文件一共最多 {MAX_ATTACHMENTS} 个，合计不超过 3MB。
+                      </p>
+                      <input
+                        id="custom-image-input"
+                        type="file"
+                        multiple
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleCustomAddFiles}
+                      />
+                      <div className="flex flex-wrap gap-3">
+                        {customForm.attachments.map((file, index) =>
+                          isEmailImage(file) ? (
+                            <div
+                              key={`${file.filename}-${index}`}
+                              className="relative w-28 rounded-xl overflow-hidden border border-white/10 bg-black/20"
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={`data:${file.type};base64,${file.content}`}
+                                alt={file.filename}
+                                className="w-28 h-28 object-cover"
+                              />
+                              <p className="px-2 py-1 text-[11px] text-muted-foreground truncate">{formatBytes(file.size)}</p>
+                              <button
+                                type="button"
+                                onClick={() => removeCustomAttachment(index)}
+                                aria-label={`删除图片 ${file.filename}`}
+                                className="absolute top-1 right-1 p-1.5 rounded-full bg-black/70 text-white hover:bg-red-500"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ) : null
+                        )}
+                        {customForm.attachments.length < MAX_ATTACHMENTS && (
+                          <label
+                            htmlFor="custom-image-input"
+                            className="w-28 h-28 rounded-xl border border-dashed border-glow-cyan/40 text-glow-cyan
+                              flex flex-col items-center justify-center gap-1 text-xs cursor-pointer hover:bg-glow-cyan/10 transition-colors"
+                          >
+                            <ImagePlus className="w-6 h-6" />
+                            添加图片
+                          </label>
+                        )}
+                      </div>
+                    </div>
+
                     <div className="space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                         <p className="text-sm text-foreground/90">
@@ -1460,7 +1544,7 @@ function NewsletterAdminPageContent() {
                         ref={customFileInputRef}
                         type="file"
                         multiple
-                        accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip"
+                        accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip"
                         className="hidden"
                         onChange={handleCustomAddFiles}
                       />
@@ -1472,16 +1556,16 @@ function NewsletterAdminPageContent() {
                           border border-white/15 text-foreground hover:border-glow-cyan/40 hover:bg-white/5 transition-all"
                       >
                         <Paperclip className="w-4 h-4" />
-                        添加图文、文件
+                        添加文件（PDF、Word 等）
                       </button>
 
-                      {customForm.attachments.length > 0 && (
+                      {customForm.attachments.some((f) => !isEmailImage(f)) && (
                         <div className="rounded-xl border border-white/10 bg-black/15 p-3 space-y-2">
                           <p className="text-xs text-muted-foreground">
-                            已添加 {customForm.attachments.length}/{MAX_ATTACHMENTS} 个文件（单个文件 ≤ 5MB）
+                            已添加 {customForm.attachments.filter((f) => !isEmailImage(f)).length} 个文件
                           </p>
                           <div className="space-y-1.5">
-                            {customForm.attachments.map((file, index) => (
+                            {customForm.attachments.map((file, index) => isEmailImage(file) ? null : (
                               <div
                                 key={`${file.filename}-${index}`}
                                 className="flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 bg-white/5"
