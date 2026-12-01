@@ -233,7 +233,7 @@ function buildCustomEmailHtml({ userName, content, logoUrl, inlineImages = [], f
       ? `<div style="margin:24px 0 0 0;padding-top:20px;border-top:2px solid #e5e7eb;text-align:left;">
 ${inlineImages
   .map(
-    (file, idx) => `<div style="margin:0;"><img src="cid:${file.cid}" alt="${escapeHtml(file.filename)}" style="max-width:140px;width:auto;height:auto;max-height:140px;border-radius:8px;display:block;" /></div>`
+    (file, idx) => `<div style="margin:0 0 14px;"><img src="cid:${file.cid}" alt="${escapeHtml(file.filename)}" width="560" style="display:block;width:100%;max-width:560px;height:auto;border-radius:8px;" /></div>`
   )
   .join('')}
 </div>`
