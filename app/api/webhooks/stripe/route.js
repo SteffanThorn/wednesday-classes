@@ -4,6 +4,7 @@ import Stripe from 'stripe';
 import dbConnect from '@/lib/mongodb';
 import Booking from '@/lib/models/Booking';
 import User from '@/lib/models/User';
+import { confirmEventCheckout } from '@/lib/event-payments';
 import {
   sendAdminNewBookingNotification,
   sendBookingConfirmationEmail,
@@ -429,7 +430,13 @@ async function handlePaymentMethodExpired(paymentMethod) {
  */
 async function handleCheckoutSessionCompleted(session) {
   await dbConnect();
-  
+
+  // Paid events (e.g. the forest yoga) have their own records and emails
+  if (session.metadata?.purchaseType === 'event') {
+    await confirmEventCheckout(session);
+    return;
+  }
+
   console.log(`🎉 Checkout session completed: ${session.id}`);
   console.log(`   Customer: ${session.customer_email || session.customer}`);
   console.log(`   Amount: ${formatAmount(session.amount_total)}`);
