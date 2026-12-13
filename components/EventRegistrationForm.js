@@ -87,6 +87,18 @@ export default function EventRegistrationForm({ event, placesLeft, open, booking
           </p>
         </section>
 
+        {(event.meetingPoint || event.whatToBring || event.weatherPolicy) && (
+          <section className="mt-4 rounded-2xl px-6 py-5 space-y-2 text-[15px]" style={{ background: C.card }}>
+            {[
+              ['Meeting point', event.meetingPoint],
+              ['What to bring', event.whatToBring],
+              ['If the weather turns', event.weatherPolicy],
+            ].filter(([, text]) => text).map(([label, text]) => (
+              <p key={label}><strong style={{ color: C.forest }}>{label}:</strong> {text}</p>
+            ))}
+          </section>
+        )}
+
         {booking ? (
           <section className="mt-8 rounded-2xl border px-6 py-8 text-center" style={{ borderColor: C.forest, background: C.card }}>
             {booking.paid ? (
