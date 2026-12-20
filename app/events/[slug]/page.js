@@ -20,9 +20,6 @@ export async function generateMetadata({ params }) {
   };
 }
 
-const FONTS_URL =
-  'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap';
-
 export default async function EventPage({ params, searchParams }) {
   const { slug } = await params;
   const query = await searchParams;
@@ -53,9 +50,6 @@ export default async function EventPage({ params, searchParams }) {
 
   return (
     <>
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      <link rel="stylesheet" href={FONTS_URL} precedence="default" />
       <EventRegistrationForm
         event={{
           slug: event.slug,
