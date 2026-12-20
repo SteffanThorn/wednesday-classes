@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import FloatingParticles from '@/components/FloatingParticle';
 import Header from '@/components/Header';
 import BookingModal from '@/components/BookingModal';
+import MyClassesCard from '@/components/MyClassesCard';
 import { useLanguage } from '@/hooks/useLanguage';
 import { Calendar, Clock, MapPin, CreditCard, User, Mail, LogOut, ChevronRight, CheckCircle, XCircle, Wallet, X } from 'lucide-react';
 import Link from 'next/link';
@@ -206,6 +207,7 @@ const DashboardPage = () => {
                 </button>
               </div>
             )}
+            <MyClassesCard />
            </div>
          </section>
 
