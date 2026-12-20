@@ -5,11 +5,11 @@ import { usePathname } from 'next/navigation';
 import { Volume2, VolumeX } from 'lucide-react';
 
 // Standalone pages where the floating player would cover the content
-const HIDDEN_ON = ['/christmas'];
+const HIDDEN_ON = ['/christmas', '/events/'];
 
 export default function BackgroundMusic() {
-  const pathname = usePathname();
-  if (HIDDEN_ON.includes(pathname)) return null;
+  const pathname = usePathname() || '';
+  if (HIDDEN_ON.some((p) => pathname === p || (p.endsWith('/') && pathname.startsWith(p)))) return null;
   return <BackgroundMusicPlayer />;
 }
 
