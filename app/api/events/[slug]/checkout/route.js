@@ -79,7 +79,7 @@ export async function POST(request, { params }) {
         quantity,
         price_data: {
           currency: 'nzd',
-          unit_amount: pricePerPerson(event, quantity) * 100,
+          unit_amount: Math.round(pricePerPerson(event, quantity) * 100), // cents
           product_data: {
             name: event.shortName,
             description: `${event.dateLabel}, ${event.timeLabel} · ${event.location}`,

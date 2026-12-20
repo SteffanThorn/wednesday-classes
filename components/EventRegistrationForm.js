@@ -6,7 +6,8 @@ import Header from '@/components/Header';
 import FloatingParticles from '@/components/FloatingParticle';
 
 const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v).trim());
-const money = (n) => `$${n}`;
+// $29.90, $25, $50 (cents only when there are some)
+const money = (n) => `$${Number(n).toFixed(2).replace(/\.00$/, '')}`;
 
 // Same look as the rest of the site: dark background, glowing cyan accents, translucent cards
 const card = 'rounded-3xl border border-glow-cyan/20 bg-card/60 backdrop-blur-sm';
@@ -26,7 +27,7 @@ export default function EventRegistrationForm({ event, placesLeft, open, booking
   const [error, setError] = useState(cancelled ? 'Payment was cancelled, so you haven’t been charged. You can try again below.' : '');
 
   const each = quantity >= 2 ? event.groupPrice : event.singlePrice;
-  const total = each * quantity;
+  const total = Math.round(each * quantity * 100) / 100;
   const full = placesLeft <= 0;
 
   const submit = async (e) => {

@@ -108,7 +108,7 @@ export default function AdminEventsPage() {
                     </div>
                     <div className="rounded-xl border border-green-400/30 bg-green-500/10 p-4 text-green-300">
                       <p className="text-xs">已收款（NZD）</p>
-                      <p className="text-3xl font-light mt-1">${ev.revenue}</p>
+                      <p className="text-3xl font-light mt-1">${Number(ev.revenue).toFixed(2).replace(/\.00$/, '')}</p>
                     </div>
                   </div>
 
@@ -134,7 +134,7 @@ export default function AdminEventsPage() {
                               <td className="px-3 py-2 text-foreground">{b.name}</td>
                               <td className="px-3 py-2">{b.quantity}</td>
                               <td className="px-3 py-2 text-muted-foreground">{b.guestNames || '-'}</td>
-                              <td className="px-3 py-2">${b.amount}</td>
+                              <td className="px-3 py-2">${Number(b.amount).toFixed(2).replace(/\.00$/, '')}</td>
                               <td className="px-3 py-2 text-xs break-all"><a href={`mailto:${b.email}`} className="text-glow-cyan hover:underline">{b.email}</a></td>
                               <td className="px-3 py-2 text-muted-foreground whitespace-nowrap">{b.phone || '-'}</td>
                               <td className="px-3 py-2 text-xs text-muted-foreground whitespace-nowrap">
