@@ -12,9 +12,9 @@ import Header from '@/components/Header';
 import BookingModal from '@/components/BookingModal';
 import YogaBenefitsColumn from '@/components/YogaBenefitsColumn';
 import TeacherStoryColumn from '@/components/TeacherStoryColumn';
+import Testimonials from '@/components/Testimonials';
 import ArticleSection from '@/components/ArticleSection';
 import GuestbookSection from '@/components/GuestbookSection';
-// import TestimonialsColumn from '@/components/TestimonialsColumn'; // Temporarily disabled - confirming with students
 import { useLanguage } from '@/hooks/useLanguage';
 
 const Index = () => {
@@ -149,8 +149,8 @@ const Index = () => {
           </div>
         </section>
 
-        {/* Testimonials Section - Temporarily disabled */}
-        {/* <TestimonialsColumn /> */}
+        {/* Testimonials: hidden until real quotes are added in components/Testimonials.js */}
+        <Testimonials />
 
         {/* Teaching Philosophy Section */}
         <section className="px-6 py-16 md:py-24">

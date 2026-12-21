@@ -11,6 +11,7 @@ import FirstClassBookingForm from '@/components/FirstClassBookingForm';
 import BookingModal from '@/components/BookingModal';
 import { Heart, Star, Zap, Sun, ArrowRight, CheckCircle } from 'lucide-react';
 import { useLanguage } from '@/hooks/useLanguage';
+import Testimonials from '@/components/Testimonials';
 
 const FirstClassPage = () => {
   const { t, mounted, language } = useLanguage();
@@ -61,27 +62,6 @@ const FirstClassPage = () => {
       descEn: 'Tell us it\'s your first class so we can give you extra attention.',
       descZh: '告诉我们这是您的第一次课程，我们会给您额外的关注。',
       icon: '💫',
-    },
-  ];
-
-  const testimonials = [
-    {
-      quoteEn: 'As someone who had never done yoga before, I felt so welcomed. Yuki\'s gentle guidance made everything approachable.',
-      quoteZh: '作为一个以前从未做过瑜伽的人，我感到非常受欢迎。Yuki温和的指导让一切都变得平易近人。',
-      name: 'Sarah M.',
-      location: 'Auckland',
-    },
-    {
-      quoteEn: 'The outdoor yoga session was magical. Perfect introduction to mindfulness practice.',
-      quoteZh: '户外瑜伽课程真是太神奇了。正念练习的完美介绍。',
-      name: 'James L.',
-      location: 'Mount Eden',
-    },
-    {
-      quoteEn: 'I was nervous about trying something new, but the supportive environment made it easy to begin my journey.',
-      quoteZh: '我对尝试新事物感到紧张，但支持性的环境让我很容易开始我的旅程。',
-      name: 'Emma T.',
-      date: 'New Lynn',
     },
   ];
 
@@ -213,44 +193,8 @@ const FirstClassPage = () => {
           </div>
         </section>
 
-        {/* Testimonials */}
-        <section className="px-6 py-16 bg-gradient-to-b from-transparent via-glow-purple/5 to-transparent">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-12 animate-fade-in-up">
-              <h2 className="font-display text-4xl md:text-5xl font-light text-glow-subtle mb-4">
-                {mounted ? t('testimonialsFirstClass') : 'First Class Stories'}
-              </h2>
-              <p className="text-muted-foreground">
-                {mounted ? t('testimonialsFirstClassSubtitle') : 'Hear from others who took their first step with us.'}
-              </p>
-            </div>
-
-            <div className="grid md:grid-cols-3 gap-6">
-              {testimonials.map((testimonial, index) => (
-                <div 
-                  key={testimonial.name}
-                  className="p-6 rounded-3xl border border-glow-cyan/20 bg-card/60 backdrop-blur-sm 
-                           hover:border-glow-cyan/40 transition-all duration-500
-                           animate-fade-in-up"
-                  style={{ animationDelay: `${index * 100}ms` }}
-                >
-                  <div className="flex gap-1 mb-4">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <Star key={star} className="w-4 h-4 text-glow-cyan fill-glow-cyan" />
-                    ))}
-                  </div>
-                  <p className="text-muted-foreground text-sm leading-relaxed mb-4 italic">
-                    "{mounted ? (language === 'zh' ? testimonial.quoteZh : testimonial.quoteEn) : testimonial.quoteEn}"
-                  </p>
-                  <div>
-                    <div className="font-medium text-foreground">{testimonial.name}</div>
-                    <div className="text-xs text-muted-foreground">{testimonial.location}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        {/* Testimonials: hidden until real quotes are added in components/Testimonials.js */}
+        <Testimonials />
 
         {/* Final CTA */}
         <section className="px-6 py-16 pb-24">
