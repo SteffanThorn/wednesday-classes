@@ -133,11 +133,6 @@ const translations = {
     noArticlesYet: 'No Articles Yet',
     startWriting: 'Start writing your first Ayurveda article!',
     deleteArticle: 'Delete Article',
-
-    // Testimonials Section
-    testimonialsTitle: 'Student Stories',
-    testimonialsSubtitle: 'Real experiences from our community of mindful practitioners.',
-    testimonialsCTA: 'Ready to write your own story?',
     
     // Ayurveda Page
     ayurvedaWhatIsAyurveda: 'What is Ayurveda?',
@@ -262,8 +257,6 @@ suggestions: 'Suggestions',
     notesPlaceholder: 'Tell us about any injuries, concerns, or goals...',
     submitBooking: 'Confirm Booking',
     bookingNote: 'We will confirm your appointment within 24 hours.',
-    testimonialsFirstClass: 'First Class Stories',
-    testimonialsFirstClassSubtitle: 'Hear from others who took their first step with us.',
     classMindfulness: 'Mindfulness',
     classMindfulnessDesc: 'Perfect for beginners. Gentle Hatha yoga with mindful awareness.',
     classOutdoor: 'Outdoor Yoga',
@@ -403,11 +396,6 @@ suggestions: 'Suggestions',
     startWriting: '开始撰写您的第一篇阿育吠陀文章！',
     deleteArticle: '删除文章',
 
-    // Testimonials Section
-    testimonialsTitle: '学员故事',
-    testimonialsSubtitle: '来自正念练习者社群的真实体验与分享。',
-    testimonialsCTA: '准备好书写您的故事了吗？',
-
     // Ayurveda Test Page
     ayurvedaTestTitle: '阿育吠陀体质测试',
     ayurvedaTestSubtitle: '发现您独特的体质类型并获得个性化健康建议',
@@ -528,8 +516,6 @@ mental: '心理',
     notesPlaceholder: '告诉我们任何伤病、顾虑或目标...',
     submitBooking: '确认预约',
     bookingNote: '我们将在24小时内确认您的预约。',
-    testimonialsFirstClass: '第一次上课的故事',
-    testimonialsFirstClassSubtitle: '听听其他从这里开始第一步的人怎么说。',
     classMindfulness: '正念冥想',
     classMindfulnessDesc: '非常适合初学者。温和的哈他瑜伽配合正念觉察。',
     classOutdoor: '户外瑜伽',
