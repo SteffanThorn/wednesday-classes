@@ -8,10 +8,9 @@ import { useSession } from 'next-auth/react';
 import Header from '@/components/Header';
 import FloatingParticles from '@/components/FloatingParticle';
 import { useLanguage } from '@/hooks/useLanguage';
-import { ArrowRight, BookOpen, Calendar, FilePenLine, Sparkles, Tag, User } from 'lucide-react';
+import { ArrowRight, BookOpen, FilePenLine, Sparkles, Tag, User } from 'lucide-react';
 import {
   createArticleSlug,
-  formatArticleDate,
   getArticleExcerpt,
   getArticleTitle,
   getCategoryLabel,
@@ -209,10 +208,6 @@ export default function BlogPage() {
                         <span className="flex items-center gap-1">
                           <User className="w-4 h-4" />
                           {article.author || 'Yuki'}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Calendar className="w-4 h-4" />
-                          {formatArticleDate(article.createdAt, language)}
                         </span>
                         {article.tags?.length > 0 && (
                           <span className="flex items-center gap-1">

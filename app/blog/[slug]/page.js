@@ -8,11 +8,10 @@ import { useParams } from 'next/navigation';
 import Header from '@/components/Header';
 import FloatingParticles from '@/components/FloatingParticle';
 import { useLanguage } from '@/hooks/useLanguage';
-import { ArrowLeft, Calendar, Tag, User } from 'lucide-react';
+import { ArrowLeft, Tag, User } from 'lucide-react';
 import {
   createArticleSlug,
   findArticleBySlug,
-  formatArticleDate,
   getArticleContent,
   getArticleTitle,
   getCategoryLabel,
@@ -154,10 +153,6 @@ export default function BlogArticlePage() {
                       <User className="w-4 h-4" />
                       {article.author || 'Yuki'}
                     </span>
-                    <span className="flex items-center gap-1">
-                      <Calendar className="w-4 h-4" />
-                      {formatArticleDate(article.createdAt, language)}
-                    </span>
                     {article.tags?.length > 0 && (
                       <span className="flex items-center gap-1">
                         <Tag className="w-4 h-4" />
@@ -183,9 +178,6 @@ export default function BlogArticlePage() {
                         <Link key={a.id} href={`/blog/${createArticleSlug(a)}`} className="block group py-3 first:pt-0">
                           <p className="text-sm font-medium text-foreground group-hover:text-glow-cyan transition-colors leading-snug">
                             {getArticleTitle(a, language)}
-                          </p>
-                          <p className="text-xs text-muted-foreground/70 mt-1">
-                            {formatArticleDate(a.createdAt, language)}
                           </p>
                         </Link>
                       ))}
