@@ -4,10 +4,9 @@
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
-import { ArrowRight, BookOpen, Calendar, Sparkles, User } from 'lucide-react';
+import { ArrowRight, BookOpen, Sparkles, User } from 'lucide-react';
 import {
   createArticleSlug,
-  formatArticleDate,
   getArticleExcerpt,
   getArticleTitle,
   getCategoryLabel,
@@ -151,10 +150,6 @@ export default function ArticleSection({ tag = null, title = null, maxItems = 3,
                   <div className="flex items-center gap-1">
                     <User className="w-4 h-4" />
                     <span>{article.author}</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Calendar className="w-4 h-4" />
-                    <span>{formatArticleDate(article.createdAt, language)}</span>
                   </div>
                 </div>
                 <div className="mt-4">

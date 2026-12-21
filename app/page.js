@@ -289,7 +289,6 @@ Move with the body.`}
             </div>
 
             <ArticleSection
-              title={language === 'zh' ? '最新文章' : 'Latest Posts'}
               maxItems={3}
               showEmptyState={true}
               pinnedTitle="What's Your Constitution? Know Your Dosha, Read Your Body's Language"
