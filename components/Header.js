@@ -42,14 +42,14 @@ const Header = () => {
   const isLoading = status === 'loading';
 
   return (
-    <header className="relative z-10 py-8 px-6">
-      <div className="max-w-7xl mx-auto flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-3 group cursor-pointer">
-          <div className="p-2 rounded-xl bg-glow-cyan/10 group-hover:bg-glow-cyan/20 
+    <header className="relative z-10 py-5 px-4 sm:py-8 sm:px-6">
+      <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+        <Link href="/" className="flex items-center gap-2 sm:gap-3 min-w-0 group cursor-pointer">
+          <div className="shrink-0 p-1.5 sm:p-2 rounded-xl bg-glow-cyan/10 group-hover:bg-glow-cyan/20 
                         transition-colors duration-300 box-glow">
-            <Infinity className="w-6 h-6 text-glow-cyan" />
+            <Infinity className="w-5 h-5 sm:w-6 sm:h-6 text-glow-cyan" />
           </div>
-          <span className="font-display text-2xl text-foreground group-hover:text-glow-subtle 
+          <span className="font-display text-base leading-tight sm:text-2xl text-foreground group-hover:text-glow-subtle 
                          transition-all duration-300">
             {mounted ? t('luminousYoga') : 'INNER LIGHT'}
           </span>
@@ -124,11 +124,11 @@ const Header = () => {
           )}
         </nav>
 
-        <div className="flex items-center gap-4">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-4">
           <LanguageSwitcher showLabel={true} />
           
           {/* Auth Section - Right Side */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             {isLoading ? (
               // Loading state
               <div className="w-8 h-8 rounded-full border-2 border-glow-cyan/20 border-t-glow-cyan animate-spin" />
@@ -188,17 +188,17 @@ const Header = () => {
               </div>
             ) : (
               // Not authenticated - Show login/signup buttons
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 sm:gap-2">
                 <Link
                   href="/auth/signin"
-                  className="px-4 py-2 text-sm text-muted-foreground hover:text-glow-cyan 
+                  className="px-2 sm:px-4 py-2 text-sm whitespace-nowrap text-muted-foreground hover:text-glow-cyan 
                            transition-colors duration-300"
                 >
                   Log In
                 </Link>
                 <Link
                   href="/auth/signup"
-                  className="px-4 py-2 text-sm bg-glow-cyan/20 border border-glow-cyan/40 
+                  className="px-3 sm:px-4 py-2 text-sm whitespace-nowrap bg-glow-cyan/20 border border-glow-cyan/40 
                            text-glow-cyan rounded-xl hover:bg-glow-cyan/30 hover:box-glow
                            transition-all duration-300"
                 >
