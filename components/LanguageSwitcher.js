@@ -33,7 +33,7 @@ const LanguageSwitcher = ({ showLabel = true }) => {
         aria-label="Switch language"
       >
         <Globe className="w-4 h-4" />
-        {showLabel && <span className="uppercase">{language}</span>}
+        {showLabel && <span className="uppercase hidden sm:inline">{language}</span>}
       </button>
 
       {isOpen && (

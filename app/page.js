@@ -15,6 +15,7 @@ import TeacherStoryColumn from '@/components/TeacherStoryColumn';
 import Testimonials from '@/components/Testimonials';
 import ArticleSection from '@/components/ArticleSection';
 import GuestbookSection from '@/components/GuestbookSection';
+import UpcomingEvents from '@/components/UpcomingEvents';
 import { useLanguage } from '@/hooks/useLanguage';
 
 const Index = () => {
@@ -57,6 +58,9 @@ const Index = () => {
       <div className="relative z-10">
         <Header />
         
+        {/* Upcoming paid events (from lib/events.js); hidden once bookings close */}
+        <UpcomingEvents />
+
         {/* Hero Section */}
         <section className="px-6 pt-8 pb-4">
           <div className="max-w-7xl mx-auto text-center">
