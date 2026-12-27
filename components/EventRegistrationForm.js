@@ -6,6 +6,8 @@ import Header from '@/components/Header';
 import FloatingParticles from '@/components/FloatingParticle';
 
 const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v).trim());
+// A phone number needs at least 6 digits; spaces, +, - and brackets are fine
+const isPhone = (v) => String(v).replace(/\D/g, '').length >= 6;
 // $29.90, $25, $50 (cents only when there are some)
 const money = (n) => `$${Number(n).toFixed(2).replace(/\.00$/, '')}`;
 
@@ -33,7 +35,9 @@ export default function EventRegistrationForm({ event, placesLeft, open, booking
   const submit = async (e) => {
     e.preventDefault();
     if (!name.trim()) return setError('Please enter your name.');
-    if (!isEmail(email)) return setError('Please enter a valid email address.');
+    if (!email.trim() && !phone.trim()) return setError('Please enter an email or a phone number (at least one).');
+    if (email.trim() && !isEmail(email)) return setError('Please check your email address.');
+    if (phone.trim() && !isPhone(phone)) return setError('Please check your phone number.');
     setSending(true);
     setError('');
     try {
@@ -117,7 +121,9 @@ export default function EventRegistrationForm({ event, placesLeft, open, booking
                     <h2 className="mt-3 font-display text-3xl text-glow-subtle">You&rsquo;re booked, {booking.name.split(' ')[0]}!</h2>
                     <p className="mt-3 text-muted-foreground">
                       {booking.quantity === 1 ? '1 place' : `${booking.quantity} places`} · {money(booking.amount)} NZD paid.
-                      A confirmation has been sent to <strong className="text-foreground">{booking.email}</strong>.
+                      {booking.email ? (
+                        <> A confirmation has been sent to <strong className="text-foreground">{booking.email}</strong>.</>
+                      ) : null}
                     </p>
                     <p className="mt-2 text-muted-foreground">See you in the forest 🌿</p>
                   </>
@@ -167,15 +173,19 @@ export default function EventRegistrationForm({ event, placesLeft, open, booking
                     autoComplete="name" placeholder="e.g. Sarah Jones" className={inputClass} />
                 </label>
                 <label className="block">
-                  <span className="block text-sm mb-1.5 text-muted-foreground">Email (for your confirmation)</span>
+                  <span className="block text-sm mb-1.5 text-muted-foreground">Email</span>
                   <input type="email" inputMode="email" value={email} onChange={(e) => { setEmail(e.target.value); setError(''); }}
                     maxLength={200} autoComplete="email" placeholder="e.g. sarah@example.com" className={inputClass} />
                 </label>
                 <label className="block">
-                  <span className="block text-sm mb-1.5 text-muted-foreground">Phone (optional, in case plans change on the day)</span>
-                  <input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={40}
+                  <span className="block text-sm mb-1.5 text-muted-foreground">Phone</span>
+                  <input type="tel" inputMode="tel" value={phone} onChange={(e) => { setPhone(e.target.value); setError(''); }} maxLength={40}
                     autoComplete="tel" placeholder="e.g. 021 123 4567" className={inputClass} />
                 </label>
+                <p className="-mt-2 text-xs text-muted-foreground">
+                  Please give an email or a phone number (at least one). Your booking confirmation is emailed to you:
+                  to the email above, or to the one you enter on the payment page.
+                </p>
                 {quantity > 1 && (
                   <label className="block">
                     <span className="block text-sm mb-1.5 text-muted-foreground">Who is coming with you? (optional)</span>
