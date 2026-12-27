@@ -7,6 +7,7 @@ import { HOLD_MINUTES, placesLeft, placesTaken } from '@/lib/event-payments';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+const isPhone = (v) => v.replace(/\D/g, '').length >= 6;
 
 /** GET /api/events/:slug/checkout — places left (public). */
 export async function GET(_request, { params }) {
@@ -19,7 +20,9 @@ export async function GET(_request, { params }) {
 
 /**
  * POST /api/events/:slug/checkout — public, no login.
- * Body: { name, email, phone?, quantity, guestNames? }
+ * Body: { name, email?, phone?, quantity, guestNames? }: email or phone, at least one.
+ * Without an email here, Stripe's payment page asks for one and the
+ * confirmation is sent there (see confirmEventCheckout).
  * Holds the places and returns a Stripe Checkout URL to pay on.
  */
 export async function POST(request, { params }) {
@@ -45,7 +48,9 @@ export async function POST(request, { params }) {
     const quantity = Math.floor(Number(body?.quantity));
 
     if (!name) return NextResponse.json({ error: 'Please enter your name.' }, { status: 400 });
-    if (!isEmail(email)) return NextResponse.json({ error: 'Please enter a valid email address.' }, { status: 400 });
+    if (!email && !phone) return NextResponse.json({ error: 'Please enter an email or a phone number (at least one).' }, { status: 400 });
+    if (email && !isEmail(email)) return NextResponse.json({ error: 'Please check your email address.' }, { status: 400 });
+    if (phone && !isPhone(phone)) return NextResponse.json({ error: 'Please check your phone number.' }, { status: 400 });
     if (!Number.isFinite(quantity) || quantity < 1 || quantity > event.maxPerBooking) {
       return NextResponse.json({ error: `You can book 1 to ${event.maxPerBooking} places at a time.` }, { status: 400 });
     }
@@ -74,7 +79,8 @@ export async function POST(request, { params }) {
     const checkout = await stripe.checkout.sessions.create({
       mode: 'payment',
       payment_method_types: ['card'],
-      customer_email: email,
+      // Left out when they gave only a phone: Stripe then asks for an email itself
+      ...(email ? { customer_email: email } : {}),
       line_items: [{
         quantity,
         price_data: {
