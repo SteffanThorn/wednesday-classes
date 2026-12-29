@@ -3,6 +3,7 @@
 import FloatingParticles from '@/components/FloatingParticle';
 import Header from '@/components/Header';
 import HeroSection from '@/components/HeroSection';
+import ClassBreakNotice from '@/components/ClassBreakNotice';
 import ClassCard from '@/components/ClassCard';
 import BookingModal from '@/components/BookingModal';
 import { Zap, Heart, Users } from 'lucide-react';
@@ -134,6 +135,7 @@ const ClassesPage = () => {
         {/* Classes Section */}
         <section className="px-6 py-16">
           <div className="max-w-7xl mx-auto">
+            <ClassBreakNotice className="mb-8" />
             <div className="grid md:grid-cols-2 gap-6">
               {/* Monday 2:00 PM – book by email */}
               <div className="relative group">

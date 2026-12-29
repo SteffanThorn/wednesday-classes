@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useSession, signIn } from 'next-auth/react';
 import { X, Calendar, Clock, MapPin, Loader2, LogIn, Check, ChevronLeft, ChevronRight, Tag, Gift } from 'lucide-react';
 import { getAvailableDatesByDay, getClassNameForDay, getClassTimeForDay } from '@/lib/class-schedule';
+import ClassBreakNotice from '@/components/ClassBreakNotice';
 import { calculateClassBookingTotal, FIVE_CLASS_PACKAGE_PRICE, SINGLE_CLASS_PRICE } from '@/lib/pricing';
 import HealthIntakeForm from '@/components/HealthIntakeForm';
 
@@ -826,6 +827,8 @@ export default function BookingModal({
             </span>
           </div>
           
+          <ClassBreakNotice language={language} className="mb-3" />
+
           {/* Date Grid */}
           <div className="space-y-2">
             {displayedDates.length === 0 && (

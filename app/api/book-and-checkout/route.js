@@ -5,7 +5,7 @@ import dbConnect from '@/lib/mongodb';
 import Booking from '@/lib/models/Booking';
 import Coupon from '@/lib/models/Coupon';
 import { sendAdminNewBookingNotification } from '@/lib/email';
-import { inferDayFromClassName, getCapacityForSlot, getClassTimeForDay } from '@/lib/class-schedule';
+import { inferDayFromClassName, getCapacityForSlot, getClassTimeForDay, isClassBreakDate } from '@/lib/class-schedule';
 import { calculateClassBookingTotal } from '@/lib/pricing';
 
 function getDayRange(classDateInput) {
@@ -124,6 +124,15 @@ export async function POST(request) {
     if (!className || !classTime || !location) {
       return NextResponse.json(
         { error: 'Missing required fields' },
+        { status: 400 }
+      );
+    }
+
+    // No classes during a break
+    const requestedDates = (Array.isArray(selectedDates) && selectedDates.length > 0) ? selectedDates : [classDate];
+    if (requestedDates.some((d) => d && isClassBreakDate(d))) {
+      return NextResponse.json(
+        { error: 'Classes are on a break on that date. Please choose another date.' },
         { status: 400 }
       );
     }
