@@ -3,7 +3,7 @@ import Stripe from 'stripe';
 import dbConnect from '@/lib/mongodb';
 import EventRegistration from '@/lib/models/EventRegistration';
 import { getEvent, isBookingOpen, pricePerPerson, totalPrice } from '@/lib/events';
-import { HOLD_MINUTES, placesLeft, placesTaken } from '@/lib/event-payments';
+import { HOLD_MINUTES, findMatchingReservations, placesLeft, placesTaken } from '@/lib/event-payments';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
@@ -56,7 +56,10 @@ export async function POST(request, { params }) {
     }
 
     await dbConnect();
-    const left = await placesLeft(event);
+    // Places Yuki reserved for these people are theirs to use; they're
+    // released once the payment goes through (see confirmEventCheckout)
+    const { places: ownReserved } = await findMatchingReservations(event.slug, { name, guestNames, email, phone, quantity });
+    const left = (await placesLeft(event)) + ownReserved;
     if (quantity > left) {
       return NextResponse.json(
         { error: left === 0 ? 'Sorry, this event is now full.' : `Sorry, only ${left} place${left === 1 ? '' : 's'} left.`, placesLeft: left },
@@ -69,7 +72,7 @@ export async function POST(request, { params }) {
       eventSlug: event.slug, name, email, phone, quantity, guestNames,
       amount: totalPrice(event, quantity), status: 'pending',
     });
-    if ((await placesTaken(event.slug)) > event.capacity) {
+    if ((await placesTaken(event.slug)) - ownReserved > event.capacity) {
       await EventRegistration.deleteOne({ _id: reg._id });
       return NextResponse.json({ error: 'Sorry, those places were just taken. Please try fewer or check again soon.' }, { status: 409 });
     }

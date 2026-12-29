@@ -197,7 +197,8 @@ export default function AdminEventsPage() {
                   <div className="mt-6 rounded-xl border border-glow-purple/30 p-4">
                     <h3 className="text-sm font-medium text-glow-subtle">预留名额（未付款）</h3>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      预留的名额算进总名额，别人订不走。收到钱后点「标记已付款」；不来了就「取消预留」，名额会放回去。
+                      预留的名额算进总名额，别人订不走。她们在网站上付款后（名字、邮箱或电话对得上），预留会自动取消。
+                      付现金或转账的，收到钱后点「标记已付款」；不来了就「取消预留」，名额会放回去。
                     </p>
                     {ev.reservations.length > 0 && (
                       <div className="mt-3 overflow-x-auto">
